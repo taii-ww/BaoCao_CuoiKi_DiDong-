@@ -11,6 +11,7 @@ import com.example.baocao.R
 import com.example.baocao.data.local.IngredientEntity
 import com.example.baocao.databinding.FragmentAddIngredientBinding
 import com.example.baocao.util.IngredientUnit
+import com.example.baocao.util.ValidationMode
 import com.example.baocao.util.Validators
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -51,7 +52,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
         val name = binding.etName.text.toString()
         val quantity = binding.etQuantity.text.toString()
         val expiry = binding.etExpiry.text.toString()
-        val errors = Validators.validateIngredientForm(name, quantity, expiry, mode = if (ingredientId == 0L) Validators.ValidationMode.ADD else Validators.ValidationMode.EDIT, originalDate = original?.expiryDate)
+        val errors = Validators.validateIngredientForm(name, quantity, expiry, mode = if (ingredientId == 0L) ValidationMode.ADD else ValidationMode.EDIT, originalDate = original?.expiryDate)
         if (!errors.isValid) {
             Toast.makeText(requireContext(), errors.nameError ?: errors.qtyError ?: errors.dateError, Toast.LENGTH_SHORT).show()
             return

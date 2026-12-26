@@ -71,7 +71,9 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
             val date = expiryDate?.let { Validators.parseFlexibleDate(it) } ?: return null
             return ChronoUnit.DAYS.between(LocalDate.of(today.year, today.month, today.day), LocalDate.of(date.year, date.month, date.day))
         }
-        fun isExpiringSoon(expiryDate: String?, today: SimpleDate = SimpleDate.today()) = (daysUntilExpiry(expiryDate, today) ?: return false) <= 3
+        fun isExpiringSoon(expiryDate: String?, today: SimpleDate = SimpleDate.today()): Boolean {
+            return (daysUntilExpiry(expiryDate, today) ?: return false) <= 3
+        }
         fun formatQuantity(value: Double) = if (value % 1.0 == 0.0) value.toLong().toString() else value.toBigDecimal().stripTrailingZeros().toPlainString()
     }
 }
