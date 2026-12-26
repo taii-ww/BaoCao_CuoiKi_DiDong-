@@ -14,8 +14,11 @@ class IngredientAdapter(private var items: List<Ingredient> = emptyList(), priva
         fun bind(item: Ingredient, onClick: (Ingredient) -> Unit) {
             binding.ivIngredientIcon.setImageResource(item.imageRes)
             binding.tvIngredientName.text = item.name
-            binding.tvIngredientMeta.text = "${item.formattedQuantity} ${item.unit} · ${item.expiry}"
-            binding.tvUseSoon.visibility = if (item.shouldUseSoon) View.VISIBLE else View.GONE
+            binding.tvIngredientMeta.text = "${item.formattedQuantity} ${item.unit} · HSD: ${item.expiry}"
+            binding.tvStatus.text = item.status
+            binding.tvStatus.setTextColor(android.graphics.Color.parseColor(if (item.status == "Hết hạn") "#C62828" else "#2E7D32"))
+            binding.tvUseSoon.text = item.warning.orEmpty()
+            binding.tvUseSoon.visibility = if (item.warning != null) View.VISIBLE else View.GONE
             itemView.setOnClickListener { onClick(item) }
         }
     }

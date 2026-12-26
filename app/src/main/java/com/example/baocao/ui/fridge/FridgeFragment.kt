@@ -1,6 +1,8 @@
 package com.example.baocao.ui.fridge
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -30,6 +32,11 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
         binding.rvIngredients.layoutManager = LinearLayoutManager(requireContext())
         binding.rvIngredients.adapter = adapter
         binding.btnAddIngredient.setOnClickListener { openForm(0) }
+        binding.etSearchIngredient.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = render(allItems)
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.allIngredients.collect { items ->
                 allItems = items
@@ -46,22 +53,29 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
 
     private fun render(items: List<IngredientEntity>) {
         val today = SimpleDate.today()
-        binding.tvTotalIngredients.text = getString(R.string.fridge_total, items.size)
-        binding.tvUseSoon.text = getString(R.string.fridge_use_soon, items.count { isExpiringSoon(it.expiryDate, today) })
-        adapter.updateData(items.sortedBy { Validators.parseFlexibleDate(it.expiryDate.orEmpty()) ?: SimpleDate(9999, 12, 31) }
+        val query = Validators.normalizeForSearch(binding.etSearchIngredient.text.toString())
+        val filtered = items.filter { Validators.normalizeForSearch(it.nameVi).contains(query) }
+        binding.tvTotalIngredients.text = getString(R.string.fridge_total, filtered.size)
+        binding.tvUseSoon.text = getString(R.string.fridge_use_soon, filtered.count { isExpiringSoon(it.expiryDate, today) })
+        adapter.updateData(filtered.sortedBy { Validators.parseFlexibleDate(it.expiryDate.orEmpty()) ?: SimpleDate(9999, 12, 31) }
             .map { it.toUi(today) })
     }
 
     private fun IngredientEntity.toUi(today: SimpleDate): Ingredient {
         val days = daysUntilExpiry(expiryDate, today)
-        val expiry = when {
-            expiryDate.isNullOrBlank() -> "Chưa rõ HSD"
-            days == null -> expiryDate!!
-            days < 0 -> "Đã hết hạn"
-            days == 0L -> "Hết hạn hôm nay"
-            else -> "Còn $days ngày"
+        val expiry = expiryDate?.takeIf { it.isNotBlank() } ?: "Chưa rõ HSD"
+        val status = when {
+            days == null -> "Chưa xác định"
+            days < 0 -> "Hết hạn"
+            else -> "Còn sử dụng"
         }
-        return Ingredient(id, nameVi, quantity, unit, expiry, days != null && days <= 3, R.drawable.img_other, formatQuantity(quantity))
+        val warning = when {
+            days == null -> "Chưa có hạn sử dụng"
+            days < 0 -> "Cảnh báo: thực phẩm đã hết hạn"
+            days <= 3 -> "Cảnh báo: nên dùng sớm"
+            else -> null
+        }
+        return Ingredient(id, nameVi, quantity, unit, expiry, status, warning, days != null && days in 0..3, R.drawable.img_other, formatQuantity(quantity))
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }

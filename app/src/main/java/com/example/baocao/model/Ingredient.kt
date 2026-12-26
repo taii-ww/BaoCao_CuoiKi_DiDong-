@@ -6,6 +6,8 @@ data class Ingredient(
     val quantity: Double,
     val unit: String,
     val expiry: String,
+    val status: String,
+    val warning: String? = null,
     val shouldUseSoon: Boolean = false,
     val imageRes: Int,
     val formattedQuantity: String = quantity.toString()

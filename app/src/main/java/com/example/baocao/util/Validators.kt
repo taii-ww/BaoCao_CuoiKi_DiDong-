@@ -1,5 +1,6 @@
 package com.example.baocao.util
 
+import java.text.Normalizer
 import java.util.Calendar
 import java.util.Locale
 
@@ -20,6 +21,12 @@ object Validators {
     private val INTEGER_REGEX = Regex("^-?\\d+$")
     private val DATE_REGEX = Regex("^(\\d{2})/(\\d{2})/(\\d{4})$")
     private val FLEXIBLE_DATE_REGEX = Regex("^(\\d{1,2})/(\\d{1,2})/(\\d{4})$")
+
+    fun normalizeForSearch(input: String): String {
+        val withoutDiacritics = Normalizer.normalize(input.trim().lowercase(Locale.ROOT), Normalizer.Form.NFD)
+            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+        return withoutDiacritics.replace('đ', 'd')
+    }
 
     fun validateAll(input: String, rules: List<ValidationRule>): String? =
         rules.firstNotNullOfOrNull { rule -> rule(input) }

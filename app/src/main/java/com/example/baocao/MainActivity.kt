@@ -1,13 +1,10 @@
 package com.example.baocao
 
-import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.baocao.search2415053122228.FoodSearchActivity
 import com.example.baocao.ui.fridge.FridgeFragment
 
 class MainActivity : AppCompatActivity() {
@@ -23,9 +20,6 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, FridgeFragment()).commit()
-        }
-        findViewById<Button>(R.id.btnOpenSearch2415053122228).setOnClickListener {
-            startActivity(Intent(this, FoodSearchActivity::class.java))
         }
     }
 }
